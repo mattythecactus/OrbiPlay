@@ -2,11 +2,8 @@
 
 > A real media player for jailbroken PS4 (GoldHEN). Play your own films,
 > shows and music from USB or the internal drive — no server needed.
-> Suggested name: **OrbiPlay** (Orbis + play). Short, PS4-flavoured, and
-> clearly not pPlay. Alternatives if Matty prefers: PSPlay, OrbisPlayer.
 
-**Status: private test build in progress (v0.1.0). Not released. Do not
-share or publish until Matty has tested it on his console and signed off.**
+**Status: v0.1.0-test1 is built. The source is published here; the test PKG is NOT published yet.** It is untested on a console and held back until it has been tested on real hardware. There is no PKG download in this repo.
 
 ## Credit — please read first
 
@@ -18,9 +15,9 @@ you.
 
 - Original project: https://github.com/Cpasjuste/pplay
 - Original author: Cpasjuste
-- Changes made in this fork are listed in [CHANGELOG](#changelog) and marked
-  in the git history. Nothing here is presented as original work where it
-  is not.
+- Changes made in this fork are listed in [CHANGELOG.md](CHANGELOG.md) and
+  marked in the git history. Nothing here is presented as original work
+  where it is not.
 
 ## Licence
 
@@ -29,8 +26,7 @@ is in `LICENSE`.
 
 That means: you may use, modify and share this project, but any distributed
 copy (including a PKG shared with anyone) must stay GPL-3.0, keep the
-copyright notices, and be accompanied by the full source code. See
-`RESEARCH.md` in the prep notes for the full licence analysis.
+copyright notices, and be accompanied by the full source code.
 
 Built with the free [OpenOrbis PS4 Toolchain](https://github.com/OpenOrbis).
 PlayStation and PS4 are trademarks of Sony Interactive Entertainment. This
@@ -42,14 +38,14 @@ A native PS4 homebrew media player (GoldHEN, firmware 9.00) built on
 **MPV + FFmpeg**. Browse files on a USB stick or the internal drive, press
 X, and watch — with pause, seek, resume, subtitles and track switching.
 
-First test file: Matty's own Hobbs & Shaw MP4 (H.264 + AAC) from USB.
+First test file: a Hobbs & Shaw MP4 (H.264 + AAC) from USB.
 
 ## Features
 
-### Inherited from pPlay (present — must still be proven on console)
+### Inherited from pPlay (in the build — still to be proven on console)
 - Plays most formats: MP4, MKV, AVI, MOV, TS/M2TS, WMV, FLV, VOB, MP3,
   FLAC, AAC, OGG, WAV and more (full list in `src/utility.cpp`)
-- Hardware-free software decoding via FFmpeg (MPV), 6 decoder threads
+- Software decoding via FFmpeg (MPV), 6 decoder threads
 - Subtitles (embedded + external SRT/ASS) via libass, with track switching
 - Audio / video / subtitle track menus during playback
 - Resume playback per file (position + chosen tracks remembered)
@@ -58,7 +54,7 @@ First test file: Matty's own Hobbs & Shaw MP4 (H.264 + AAC) from USB.
 - OSD: pause, seek ±1s / ±10s, stop, progress bar, time
 - `mpv.conf` support for tuning playback
 
-### Planned for OrbiPlay (see FEATURES.md for the full list)
+### Planned for OrbiPlay
 - [ ] v0.1.0: USB playback proven with the Hobbs & Shaw file, stereo audio
   verified on TV, on-screen codec/resolution info, sensible default
   `mpv.conf`, crash logging kept on
@@ -68,45 +64,56 @@ First test file: Matty's own Hobbs & Shaw MP4 (H.264 + AAC) from USB.
 - [ ] v0.3+: hardware decode via `sceVideodec2`, DLNA/UPnP renderer, phone
   casting — big pieces, decided after v0.2
 
-## Build (outline — TODO: verify every step on the laptop)
+## Build
 
-> ⚠️ These steps are **unverified** — pPlay ships no PS4 build
-> instructions, and the build has never been run on Matty's laptop yet.
-> Treat this section as a checklist, not a proven recipe.
+Verified 2026-11-26 for the v0.1.0-test1 build (see
+[BUILD-NOTES.md](BUILD-NOTES.md) for the full record, including every
+environment fix).
 
-Prerequisites (already on Matty's laptop — verify versions):
-- OpenOrbis PS4 Toolchain v0.5.4 at `~/OpenOrbis/PS4Toolchain`
-- clang 18.1.3 + lld, `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, libssl1.1
-  (same setup as RGB-Controller)
-- CMake, ninja, git
+Prerequisites:
+- OpenOrbis PS4 Toolchain v0.5.4
+- clang + lld, `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, libssl1.1
+- CMake 3.28.3, ninja 1.11.1, git
+- PS4 builds of **libmpv 0.34.1, FFmpeg 5.0, libass 0.14.0, freetype,
+  fribidi, opus, libpng, bzip2, SDL2, curl** — supplied for the test build
+  by a user-space PacBrew install (see BUILD-NOTES.md)
 
-Steps (exact commands in `GIT-NOTES.md`):
+Steps (commands as run for v0.1.0-test1; paths are the author's laptop —
+adjust them for your own machine):
 1. Clone this repo **with submodules** (`--recursive`): libcross2d,
    pscrap, libsmb2.
-2. Obtain PS4 builds of **libmpv, FFmpeg, libass, freetype, fribidi,
-   opus, libpng, bzip2** — first check whether PacBrew portlibs
-   (`ps4-openorbis-portlibs`) already provides them on the laptop. If not,
-   cross-build FFmpeg from source using the ps4-cast recipe
-   (`portlibs/build-ffmpeg-616.sh`) as the reference, and MPV from source.
-3. Configure with CMake + the OpenOrbis toolchain, PS4 target.
-4. Build, package to PKG, verify the SHA-256.
-5. **Do not publish the PKG or the repo state until Matty tests it and
-   signs off.**
+2. Set up the PacBrew environment (see BUILD-NOTES.md).
+3. Configure: `openorbis-cmake -B build-ps4 -G Ninja -DPLATFORM_PS4=ON -DCMAKE_BUILD_TYPE=Release .`
+4. Build: `ninja -C build-ps4` (use `-j2` on a small machine; the author's
+   laptop needed a thermal guard — see BUILD-NOTES.md).
+5. Package to PKG and verify the SHA-256:
+   `PkgTool.Core pkg_validate build-ps4/*.pkg`
 
-Known build risks: MPV/FFmpeg for PS4 are not in this repo; PS4 network
-streaming in pPlay is unverified on console; decoding is software-only
-(no `sceVideodec2` yet).
+Packaging quirks (all documented in BUILD-NOTES.md):
+- The toolchain's `ps4.cmake` calls `create-gp4 --path`, a flag no
+  create-gp4 version supports — `tools/make-gp4.sh` uses `--files`
+  instead, and the toolchain's ps4.cmake was patched (line 179) to call it.
+- create-gp4's hardcoded gp4 `<rootdir>` omits directories like `skin/`,
+  which crashes PkgTool — `tools/fix-gp4-rootdir.py` merges them in.
+- pscrap needs a `tmdb.key` file at configure time (TMDB API key, compiled
+  in). The test build used a placeholder, so cover-art scraping does not
+  work; playback does not need it. `tmdb.key` is gitignored — never commit
+  a real key.
+
+Known limits: software decoding only (no `sceVideodec2` yet); HEVC/x265
+unproven on console; HTTP/FTP streaming unverified on PS4.
 
 ## Install & test (GoldHEN, FW 9.00)
 
-1. Copy the PKG to the PS4 (`/data/pkg/` via GoldHEN FTP, or USB) and
-   install with GoldHEN Package Installer.
-2. Copy the `data` folder to the PS4 internal HDD (per pPlay's install
-   note — exact destination TODO to confirm from the built package).
-3. Put a test video on a USB stick (FAT32/exFAT), plug it into the PS4.
-4. Launch OrbiPlay, browse from `/` to the USB stick, press X on the file.
-5. Check: picture + sound, pause, seek ±10s, stop, reopen and resume.
-6. If anything crashes, the crash log goes to the kernel log (see
+No PKG is published here yet — these steps are for when a test build is
+shared privately.
+
+1. Copy the PKG to the PS4 (`/data/pkg/` via GoldHEN FTP, or USB
+   `/PS4DATA/pkg/`) and install with GoldHEN Package Installer.
+2. Put a test video on a USB stick (FAT32/exFAT), plug it into the PS4.
+3. Launch OrbiPlay, browse from `/` to the USB stick, press X on the file.
+4. Check: picture + sound, pause, seek ±10s, stop, reopen and resume.
+5. If anything crashes, the crash log goes to the kernel log (see
    `src/ps4/crashlog.c`); report the backtrace in an issue.
 
 ## Controls
@@ -127,11 +134,14 @@ are undocumented upstream.
 
 ## Roadmap
 - **v0.1.0** — private test: USB playback of H.264/AAC, resume, tracks,
-  subtitles, stereo audio. Matty tests, reports, we fix.
+  subtitles, stereo audio. Console test first, then fixes.
 - **v0.2** — playlists, m3u, poster grid, chapters, seek previews, stats
   overlay, x265 tuning, help screen, music mode.
 - **v0.3+** — hardware decode, DLNA, phone casting (decided after v0.2).
 
 ## Changelog
-- **v0.1.0 (unreleased)** — forked from pPlay 3.8 (Cpasjuste). [List of
-  changes to fill in as work lands.]
+- **v0.1.0-test1 (2026-11-26, unreleased, PKG held)** — forked from pPlay
+  3.8 (Cpasjuste). Rebrand as OrbiPlay, new title ID ORBP00001, PS4
+  package version 0.1. Built for PS4 (GoldHEN, firmware 9.00) with MPV +
+  FFmpeg from PacBrew portlibs. Upstream code otherwise unchanged. See
+  [CHANGELOG.md](CHANGELOG.md).
