@@ -54,7 +54,7 @@ PkgTool.Core + create-gp4 were copied from it into the PacBrew prefix.
   (no sudo on the laptop). Wrappers in `~/orbibuild/tools/bin/`.
 - PacBrew .pc/.la/config files hardcode /opt/pacbrew; sed-fixed (twice —
   first pass used the wrong prefix) to
-  /home/matt/pacbrew/opt/pacbrew/ps4/openorbis across 80 files.
+  $HOME/pacbrew/opt/pacbrew/ps4/openorbis across 80 files.
 - `tools/make-gp4.sh` — ps4.cmake add_pkg calls create-gp4 with
   `--path`, which NO create-gp4 version supports (both 0.5.4 and PacBrew
   binaries take `--files` only). Script lists pkgdir files and calls
